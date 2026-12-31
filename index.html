@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 0; overflow: hidden; background: #0f172a; }
+    canvas { display: block; width: 1080px; height: 1920px; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "/node_modules/three/build/three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+  import * as THREE from 'three';
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f172a);
+
+  const camera = new THREE.PerspectiveCamera(45, 1080 / 1920, 0.1, 100);
+  camera.position.z = 5;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(1080, 1920);
+  document.body.appendChild(renderer.domElement);
+
+  const light = new THREE.DirectionalLight(0xffffff, 2);
+  light.position.set(2, 4, 5);
+  scene.add(light);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+  const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+  const material = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+  const cube = new THREE.Mesh(geometry, material);
+  scene.add(cube);
+
+  window.renderFrame = (frame, totalFrames) => {
+    const progress = frame / totalFrames;
+    cube.rotation.x = progress * Math.PI * 2;
+    cube.rotation.y = progress * Math.PI * 4;
+    cube.position.y = Math.sin(progress * Math.PI * 2) * 0.8;
+    renderer.render(scene, camera);
+  };
+</script>
+</body>
+</html>
