@@ -255,6 +255,7 @@ window.renderFrame = (f) => {
   const blink = (f % 75) < 3;
   farmer.position.set(-2.3, 1.85 + bob, 2.5);
   farmer.position.set(-2.3, 1.65 + bob, 2.5);
+  farmer.position.set(-2.3, 1.65 + bob, 2.5);
   farmer.userData.update(f >= 185 && f < 345 ? 'shock' : 'smug', 'point', 'hang', 0.35, blink ? 1 : 0, (f % 30) / 30);
 
   neighbor1.position.set(2.5, 1.65 + bob * 0.9, 3.1);
