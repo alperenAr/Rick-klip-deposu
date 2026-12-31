@@ -1,3 +1,4 @@
+import { INK, SKIN, HAIR, BRASS, LEATHER, ZZZ, FACE, rad, clamp, lerp, rng, thickAngle, lidOf, mix, mul, SH_CLOTH, SH_SKIN, rotAbout, bez, curve, headBlob, blobPts, Pen, hatOn, faceFront } from "./toon.js";
 FACE.snore = { eye: ["dash", "dash"], brow: [0, -1], mouth: "o" };
 FACE.stubborn = { eye: ["lid", "lid"], brow: [4, -3], mouth: "frown" };
 FACE.squint = { eye: ["slit", "slit"], brow: [3, -2], mouth: "dash" };
