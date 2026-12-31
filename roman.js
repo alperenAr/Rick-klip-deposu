@@ -1,3 +1,4 @@
+const SKIN = ["#f5c9a0", "#e6b082", "#d19666", "#f8d8b8"]; const HAIR = ["#2c1d11", "#4a321f", "#181412", "#6b4423"];
 const FACE = {};
 FACE.snore = { eye: ["dash", "dash"], brow: [0, -1], mouth: "o" };
 FACE.stubborn = { eye: ["lid", "lid"], brow: [4, -3], mouth: "frown" };
