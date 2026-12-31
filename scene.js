@@ -156,7 +156,7 @@ digGroup.add(tapeF, tapeL, tapeR);
 scene.add(digGroup);
 
 // Kitin Kendi romanFront Fonksiyonu ile İnce Mürekkep Hatlı El Yapımı Karakterler
-const outfitKeys = Object.keys(OUTFITS);
+const outfitKeys = Object.keys(OUTFITS); const k0='toga', k1='old', k2='legion', k3='toga';
 function makeKitActor(seedVal, keyName) {
   const ac = document.createElement('canvas');
   ac.width = 600; ac.height = 1200;
