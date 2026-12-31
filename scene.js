@@ -194,6 +194,12 @@ class Pen {
   dot(x, y, r = 3, fill = "#181412") { this.ell(x, y, r, r, fill, 0); }
   gradFill(pts, c1) { this.poly(pts, c1, 0); }
   line(x1, y1, x2, y2, w = 2, stroke = "#181412") { this.stroke([[x1, y1], [x2, y2]], w, stroke); }
+  
+  band(pts, w = 8, fill = "#6b4423", ol = 2) { this.stroke(pts, w + ol * 2, "#181412"); this.stroke(pts, w, fill); }
+  ring(cx, cy, r, fill, w = 2) { this.ell(cx, cy, r, r, fill, w); }
+  rect(x, y, w, h, fill, ol = 2) { this.poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]], fill, ol); }
+  arc(cx, cy, r, a1, a2, w = 2, stroke = "#181412") { this.g.beginPath(); this.g.arc(cx, cy, r, a1, a2); this.g.lineWidth = w; this.g.strokeStyle = stroke; this.g.stroke(); }
+
   clip(pts, fn) {
     this.g.save(); this.path(pts, true); this.g.clip(); fn(); this.g.restore();
   }
