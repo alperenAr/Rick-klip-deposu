@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { stone, grass, dirt, plaster, roof, marble, banner } from './cartoon-short-kit/engine/paint.js';
-import { romanFront, OUTFITS } from './cartoon-short-kit/engine/roman.js';
+import { stone, grass, dirt, plaster, roof, marble, banner } from './paint.js';
+import { romanFront, OUTFITS } from './roman.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
