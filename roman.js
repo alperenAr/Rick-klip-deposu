@@ -1,8 +1,4 @@
 
-const BRASS = "#d4af37", LEATHER = "#6b4423", INK = "#181412";
-const W = 600, HH = 1040, X = 300, Z = 0;
-const SH_CLOTH = (c) => c, SH_SKIN = (c) => "#d99b6c";
-const ZZZ = "zZz";
 const SKIN = ["#f5c9a0", "#e6b082", "#d19666", "#f8d8b8"]; const HAIR = ["#2c1d11", "#4a321f", "#181412", "#6b4423"];
 const FACE = {};
 FACE.snore = { eye: ["dash", "dash"], brow: [0, -1], mouth: "o" };
