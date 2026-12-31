@@ -177,7 +177,6 @@ function makeKitActor(seedVal, keyName) {
   return mesh;
 }
 
-const k0 = outfitKeys[0] || 'red';
 
 const farmer = makeKitActor(11, k0);
 const neighbor1 = makeKitActor(22, k1);
