@@ -191,6 +191,9 @@ class Pen {
   inkRing(pts, w = 2.5, thick = 1) {
     this.stroke(pts, w * (thick || 1), '#181412');
   }
+  dot(x, y, r = 3, fill = "#181412") { this.ell(x, y, r, r, fill, 0); }
+  gradFill(pts, c1) { this.poly(pts, c1, 0); }
+  line(x1, y1, x2, y2, w = 2, stroke = "#181412") { this.stroke([[x1, y1], [x2, y2]], w, stroke); }
   clip(pts, fn) {
     this.g.save(); this.path(pts, true); this.g.clip(); fn(); this.g.restore();
   }
