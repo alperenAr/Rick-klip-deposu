@@ -11,7 +11,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mime[path.extname(filePath)] || 'application/octet-stream' });
     fs.createReadStream(filePath).pipe(res);
   } else {
-    res.writeHead(404); res.end();
+    console.log('404 EKSIK DOSYA:', urlPath); res.writeHead(404); res.end();
   }
 });
 
