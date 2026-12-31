@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
-# Encode frames + mix -> mp4, then QA.   bash finish.sh "Title Of Short"
-set -e; T="${1:-short}"; F="out/${T// /-}.mp4"
-ffmpeg -v error -y -i mix_raw.wav -af "loudnorm=I=-14:TP=-1.5:LRA=7" -ar 48000 -ac 2 mix.wav
-ffmpeg -v error -y -framerate 30 -i frames/f%04d.jpg -i mix.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$F"
-ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate -of compact "$F"
-echo "--- QA (empty = no black/frozen spans)"; ffmpeg -i "$F" -vf "freezedetect=n=0.0005:d=0.4,blackdetect=d=0.05" -an -f null - 2>&1 | grep -E "freeze_start|black_start" || true
-ffmpeg -i "$F" -af ebur128 -f null - 2>&1 | grep -E "^\s+I:" | tail -1
-ffmpeg -v error -y -i "$F" -vf "fps=2,scale=180:-1,tile=10x4" -frames:v 1 out/qa_sheet.jpg; echo "$F"
+set -e
+TITLE="${1:-video}"
+mkdir -p out
+
+ffmpeg -y -framerate 30 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 out/raw_video.mp4
+
+if [ -f "bgm.mp3" ]; then
+  ffmpeg -y -i out/raw_video.mp4 -i voice.mp3 -stream_loop -1 -i bgm.mp3 \
+    -filter_complex "[1:a]volume=1.0[v];[2:a]volume=0.25[m];[v][m]amix=inputs=2:duration=first:dropout_transition=2[a]" \
+    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest "out/${TITLE}.mp4"
+else
+  ffmpeg -y -i out/raw_video.mp4 -i voice.mp3 \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "out/${TITLE}.mp4"
+fi
+
+cp "out/${TITLE}.mp4" out/final.mp4
+echo "Render tamamlandi: out/final.mp4"

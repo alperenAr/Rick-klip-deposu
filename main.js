@@ -244,6 +244,54 @@ const helmet = new THREE.Group(); scene.add(helmet); helmet.visible = false;
   crest.rotation.z = Math.PI / 2; crest.rotation.y = Math.PI / 2; crest.scale.set(1, 1, 0.6);
 }
 
+
+// ---------- mammoth & farm world ----------
+const farmGroup = new THREE.Group();
+scene.add(farmGroup);
+
+const soilMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 });
+const farmField = new THREE.Mesh(new THREE.BoxGeometry(14, 0.15, 16), soilMat);
+farmField.position.set(0, 0.08, -2);
+farmField.receiveShadow = true;
+farmGroup.add(farmField);
+
+const boneMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.4 });
+const mammothGroup = new THREE.Group();
+mammothGroup.position.set(0, 0.15, -2);
+farmGroup.add(mammothGroup);
+
+const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.8, 12), boneMat);
+spine.rotation.z = Math.PI / 2;
+spine.position.set(0, 2.3, 0);
+mammothGroup.add(spine);
+
+for (let i = -1.8; i <= 1.8; i += 0.55) {
+  const ribL = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.11, 8, 16, Math.PI * 0.85), boneMat);
+  ribL.position.set(i, 1.8, 0);
+  ribL.rotation.y = Math.PI / 2;
+  mammothGroup.add(ribL);
+}
+
+const skull = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), boneMat);
+skull.position.set(2.6, 2.4, 0);
+mammothGroup.add(skull);
+
+for (let side of [-0.45, 0.45]) {
+  const tusk = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.12, 8, 20, Math.PI * 0.75), boneMat);
+  tusk.position.set(3.4, 1.8, side);
+  tusk.rotation.z = -Math.PI * 0.35;
+  mammothGroup.add(tusk);
+}
+
+for (let lx of [-1.6, 1.8]) {
+  for (let lz of [-0.6, 0.6]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 2.2, 10), boneMat);
+    leg.position.set(lx, 1.1, lz);
+    mammothGroup.add(leg);
+  }
+}
+window.mammothGroup = mammothGroup;
+
 // ---------- cards ----------
 const CW = 1200, CH = 2000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
 const cardGeo = new THREE.PlaneGeometry(CM * 0.6, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
