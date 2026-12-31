@@ -178,9 +178,6 @@ function makeKitActor(seedVal, keyName) {
 }
 
 const k0 = outfitKeys[0] || 'red';
-const k1 = outfitKeys[1] || k0;
-const k2 = outfitKeys[2] || k0;
-const k3 = outfitKeys[3] || k0;
 
 const farmer = makeKitActor(11, k0);
 const neighbor1 = makeKitActor(22, k1);

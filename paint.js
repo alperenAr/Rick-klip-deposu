@@ -1,5 +1,5 @@
 // Canvas2D painted textures (our own). All deterministic.
-import * as THREE from './lib/three.module.js';
+import * as THREE from 'three';
 
 export const rng = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
