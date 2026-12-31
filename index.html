@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { margin: 0; overflow: hidden; background: #0f172a; }
+    body { margin: 0; overflow: hidden; background: #1e293b; }
     canvas { display: block; width: 1080px; height: 1920px; }
   </style>
   <script type="importmap">
@@ -15,30 +15,168 @@
   import * as THREE from 'three';
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0f172a);
-
-  const camera = new THREE.PerspectiveCamera(45, 1080 / 1920, 0.1, 100);
-  camera.position.z = 5;
-
+  const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 0.1, 200);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(1080, 1920);
+  renderer.shadowMap.enabled = true;
   document.body.appendChild(renderer.domElement);
 
-  const light = new THREE.DirectionalLight(0xffffff, 2);
-  light.position.set(2, 4, 5);
-  scene.add(light);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const sun = new THREE.DirectionalLight(0xfff1d0, 2.2);
+  sun.position.set(12, 24, 15);
+  sun.castShadow = true;
+  scene.add(sun);
+  const amb = new THREE.AmbientLight(0x93c5fd, 0.7);
+  scene.add(amb);
 
-  const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-  const material = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
-  const cube = new THREE.Mesh(geometry, material);
-  scene.add(cube);
+  // Zemin ve Tarla
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    new THREE.MeshToonMaterial({ color: 0x65a30d })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
 
-  window.renderFrame = (frame, totalFrames) => {
-    const progress = frame / totalFrames;
-    cube.rotation.x = progress * Math.PI * 2;
-    cube.rotation.y = progress * Math.PI * 4;
-    cube.position.y = Math.sin(progress * Math.PI * 2) * 0.8;
+  const field = new THREE.Mesh(
+    new THREE.BoxGeometry(14, 0.2, 22),
+    new THREE.MeshToonMaterial({ color: 0x78350f })
+  );
+  field.position.set(0, 0.1, 0);
+  scene.add(field);
+
+  // Dev İskelet / Mamut Yapısı
+  const skeleton = new THREE.Group();
+  const boneMat = new THREE.MeshToonMaterial({ color: 0xf8fafc });
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 5.2, 8), boneMat);
+  spine.position.y = 2.6;
+  skeleton.add(spine);
+
+  for (let i = 0; i < 4; i++) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(1.1 - i * 0.12, 0.14, 6, 16, Math.PI), boneMat);
+    rib.position.set(0, 2.0 + i * 0.65, 0.2);
+    rib.rotation.x = Math.PI / 2;
+    skeleton.add(rib);
+  }
+
+  const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95), boneMat);
+  skull.position.set(0, 5.3, 0.3);
+  skeleton.add(skull);
+
+  // Kıvrık Mamut Dişleri (Ters Köşe Detayı)
+  const tuskCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0.4, -0.6, 0.8),
+    new THREE.Vector3(0.2, -0.2, 1.8),
+    new THREE.Vector3(-0.1, 0.5, 2.2)
+  ]);
+  const tuskGeo = new THREE.TubeGeometry(tuskCurve, 16, 0.12, 8, false);
+  const tuskL = new THREE.Mesh(tuskGeo, boneMat);
+  tuskL.position.set(-0.45, 5.0, 0.6);
+  const tuskR = tuskL.clone();
+  tuskR.position.x = 0.45;
+  tuskR.scale.x = -1;
+  skeleton.add(tuskL, tuskR);
+
+  // Korkuluk Şapkası (Sadece Antik Dönemde)
+  const hat = new THREE.Group();
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.1, 16), new THREE.MeshToonMaterial({ color: 0xeab308 }));
+  const topHat = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 0.9, 16), new THREE.MeshToonMaterial({ color: 0xca8a04 }));
+  topHat.position.y = 0.45;
+  hat.add(brim, topHat);
+  hat.position.set(0, 6.2, 0.3);
+  hat.rotation.z = 0.15;
+  skeleton.add(hat);
+
+  scene.add(skeleton);
+
+  // 2D Çizgi Karakter Oluşturucu
+  function makeCharacter(outfitColor, hatType) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    ctx.lineWidth = 14; ctx.strokeStyle = '#1e1b4b';
+    // Gövde
+    ctx.fillStyle = outfitColor;
+    ctx.beginPath(); ctx.roundRect(156, 380, 200, 420, 60); ctx.fill(); ctx.stroke();
+    // Fasulye Kafa
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath(); ctx.roundRect(166, 130, 180, 230, 85); ctx.fill(); ctx.stroke();
+    // Gözler
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(225, 230, 14, 0, Math.PI * 2); ctx.arc(295, 230, 14, 0, Math.PI * 2); ctx.fill();
+    if (hatType === 'modern') {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(256, 150, 105, Math.PI, 0); ctx.fill(); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.4, 2.8),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
+    );
+    return mesh;
+  }
+
+  const farmer = makeCharacter('#dc2626', 'roman');
+  farmer.position.set(-2.2, 1.4, 2.5);
+  const neighbor = makeCharacter('#2563eb', 'roman');
+  neighbor.position.set(2.4, 1.4, 3.0);
+  const scientist = makeCharacter('#f1f5f9', 'modern');
+  scientist.position.set(2.0, 1.4, 2.2);
+  scene.add(farmer, neighbor, scientist);
+
+  window.renderFrame = (f, total) => {
+    const isModern = f >= 660;
+    hat.visible = !isModern;
+    farmer.visible = !isModern;
+    neighbor.visible = !isModern;
+    scientist.visible = isModern;
+
+    // Işık ve Gökyüzü Geçişleri
+    if (f < 185) {
+      scene.background = new THREE.Color(0xf97316); // Gün batımı kanca
+      sun.color.setHex(0xfdba74);
+    } else if (f < 345) {
+      scene.background = new THREE.Color(f % 18 < 3 ? 0xe0f2fe : 0x0f172a); // Fırtına & şimşek
+      sun.color.setHex(0x60a5fa);
+    } else if (f < 660) {
+      scene.background = new THREE.Color(0x38bdf8); // Gündüz
+      sun.color.setHex(0xffffff);
+    } else if (f < 668) {
+      scene.background = new THREE.Color(0xffffff); // Zaman atlama flaşı
+    } else {
+      scene.background = new THREE.Color(0x7dd3fc); // Modern kazı günü
+      sun.color.setHex(0xfef08a);
+    }
+
+    // Kemiklerin topraktan çıkışı (Sahne 2)
+    skeleton.position.y = (f >= 185 && f < 345) ? -2.5 + ((f - 185) / 160) * 2.5 : 0;
+
+    // Karakter zıplama / nefes alma hareketi
+    farmer.position.y = 1.4 + Math.abs(Math.sin(f * 0.15)) * 0.12;
+    neighbor.position.y = 1.4 + Math.abs(Math.cos(f * 0.18)) * 0.15;
+    scientist.position.y = 1.4 + Math.abs(Math.sin(f * 0.12)) * 0.08;
+
+    // Kamera Hareketleri (6 Sahne)
+    if (f < 185) {
+      const t = f / 185;
+      camera.position.set(0, 3.2 + t * 1.2, 7.5 + t * 5.5);
+      camera.lookAt(0, 3.4, 0);
+    } else if (f < 345) {
+      camera.position.set(-3.5, 2.2, 8.5);
+      camera.lookAt(0, 2.0, 0);
+    } else if (f < 660) {
+      const t = (f - 345) / 315;
+      camera.position.set(Math.sin(t * 1.5) * 4, 3.5, 11.5);
+      camera.lookAt(0, 3.0, 0);
+    } else if (f < 805) {
+      camera.position.set(3.2, 2.5, 7.0);
+      camera.lookAt(0.5, 3.2, 0);
+    } else {
+      const t = (f - 805) / (total - 805);
+      camera.position.set(1.5 - t * 1.5, 4.8 + t * 0.8, 6.5 - t * 1.8);
+      camera.lookAt(0, 5.1, 0.8);
+    }
+
     renderer.render(scene, camera);
   };
 </script>
