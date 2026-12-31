@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { stone, grass, dirt, plaster, roof, marble, banner } from './paint.js';
-import { romanFront, OUTFITS } from './roman.js';
+import { romanFront, OUTFITS, Pen } from './roman.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -159,20 +159,21 @@ scene.add(digGroup);
 const outfitKeys = Object.keys(OUTFITS); const k0='toga', k1='old', k2='legion', k3='toga';
 function makeKitActor(seedVal, keyName) {
   const ac = document.createElement('canvas');
-  ac.width = 600; ac.height = 1200;
+  ac.width = 600; ac.height = 1040;
   const ctx = ac.getContext('2d');
+  const pen = new Pen(ctx);
   const tex = new THREE.CanvasTexture(ac);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 3.8),
+    new THREE.PlaneGeometry(1.9, 3.3),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide })
   );
-  mesh.userData.update = (expr = 'idle', R = 0.15, L = -0.15, facing = 1, blink = false) => {
-    ctx.clearRect(0, 0, 600, 1200);
-    romanFront(ctx, keyName, { seed: seedVal, expr, R, L, facing, blink, look: [facing * 0.3, 0] });
+  mesh.userData.update = (expr = 'neutral', R = 'hang', L = 'hang', facing = 0, blink = 0, step = 0) => {
+    ctx.clearRect(0, 0, 600, 1040);
+    romanFront(pen, keyName, { seed: seedVal, expr, R, L, facing, blink, step, look: [facing * 0.4, 0] });
     tex.needsUpdate = true;
   };
-  mesh.userData.update('idle', 0.15, -0.15, 1, false);
+  mesh.userData.update('neutral', 'hang', 'hang', 0, 0, 0);
   scene.add(mesh);
   return mesh;
 }
@@ -253,19 +254,20 @@ window.renderFrame = (f) => {
   const bob = Math.abs(Math.sin(f * 0.16)) * 0.12;
   const blink = (f % 75) < 3;
   farmer.position.set(-2.3, 1.85 + bob, 2.5);
-  farmer.userData.update(f >= 185 && f < 345 ? 'shock' : 'smug', 0.3 + Math.sin(f * 0.18) * 0.25, -0.2, 1, blink);
+  farmer.position.set(-2.3, 1.65 + bob, 2.5);
+  farmer.userData.update(f >= 185 && f < 345 ? 'shock' : 'smug', 'point', 'hang', 0.35, blink ? 1 : 0, (f % 30) / 30);
 
-  neighbor1.position.set(2.5, 1.85 + bob * 0.9, 3.1);
-  neighbor1.userData.update(f >= 470 ? 'shock' : 'idle', -0.2, f >= 470 ? -0.9 : -0.1, -1, blink);
+  neighbor1.position.set(2.5, 1.65 + bob * 0.9, 3.1);
+  neighbor1.userData.update(f >= 470 ? 'shock' : 'neutral', f >= 470 ? 'raise' : 'hang', 'hang', -0.4, blink ? 1 : 0, 0);
 
-  neighbor2.position.set(3.7, 1.85 + bob * 1.1, 3.8);
-  neighbor2.userData.update('shock', -0.3, -0.8, -1, !blink);
+  neighbor2.position.set(3.7, 1.65 + bob * 1.1, 3.8);
+  neighbor2.userData.update('shock', 'raise', 'raise', -0.45, 0, 0);
 
-  arch1.position.set(2.1, 1.85 + bob * 0.5, 2.3);
-  arch1.userData.update(f >= 805 ? 'shock' : 'idle', -0.2, f >= 805 ? -0.85 : -0.2, -1, blink);
+  arch1.position.set(2.1, 1.65 + bob * 0.5, 2.3);
+  arch1.userData.update(f >= 805 ? 'shock' : 'neutral', f >= 805 ? 'point' : 'hang', 'hang', -0.35, blink ? 1 : 0, 0);
 
-  arch2.position.set(-2.4, 1.85 + bob * 0.5, 2.7);
-  arch2.userData.update(f >= 805 ? 'shock' : 'idle', 0.7, -0.2, 1, !blink);
+  arch2.position.set(-2.4, 1.65 + bob * 0.5, 2.7);
+  arch2.userData.update(f >= 805 ? 'shock' : 'neutral', 'hang', 'point', 0.35, 0, 0);
 
   if (f < 185) { const t = smooth(f / 184); camera.position.set(0.5 - t * 0.9, 3.6 + t * 1.0, 7.6 + t * 5.2); camera.lookAt(0, 3.7, 0); }
   else if (f < 345) { const t = smooth((f - 185) / 159); camera.position.set(-4.0 + t * 1.5, 2.5 + t * 0.4, 8.8 - t * 1.0); camera.lookAt(0, 2.4, 0); }
