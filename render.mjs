@@ -1,23 +1,40 @@
-// usage: node render.mjs <outdir> <frames: "a-b" or "1,2,3"> [step] [quality]
-import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path';
-const [,, outdir, spec, step = '1', qual = '0.96'] = process.argv;
-fs.mkdirSync(outdir, { recursive: true });
-let frames = [];
-for (const part of spec.split(',')) { if (part.includes('-')) { const [a, b] = part.split('-').map(Number); for (let f = a; f <= b; f += +step) frames.push(f); } else frames.push(+part); }
-const root = process.env.WEB || path.resolve('web');
-const srv = http.createServer((q, s) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
-await new Promise(r => srv.on('listening', r));
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-pg.on('console', m => console.log('PAGE', m.text())); pg.on('pageerror', e => console.log('ERR', e.message));
-await pg.goto(`http://localhost:${srv.address().port}/index.html${process.env.HASH||""}`);
-await pg.waitForFunction(() => window.ready || window.err, null, { timeout: 180000 });
-if (await pg.evaluate(() => window.err)) { console.log('page error'); process.exit(1); }
-const t0 = Date.now();
-for (const f of frames) {
-  if (process.env.RESUME && fs.existsSync(path.join(outdir, `f${String(f).padStart(4, '0')}.jpg`))) continue;
-  const d = await pg.evaluate(([f, q]) => { if (window.location.hash==="#nd") window.DEBUG_ND=1; if (window.location.hash==="#e") window.DEBUG_E=1; window.renderFrame(f); return document.getElementById('c').toDataURL('image/jpeg', q); }, [f, +qual]);
-  fs.writeFileSync(path.join(outdir, `f${String(f).padStart(4, '0')}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+import { chromium } from 'playwright';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+
+const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg' };
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split('?')[0];
+  const filePath = path.join('.', urlPath === '/' ? 'index.html' : urlPath);
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    res.writeHead(200, { 'Content-Type': mime[path.extname(filePath)] || 'application/octet-stream' });
+    fs.createReadStream(filePath).pipe(res);
+  } else {
+    res.writeHead(404); res.end();
+  }
+});
+
+await new Promise((r) => server.listen(3000, r));
+if (!fs.existsSync('frames')) fs.mkdirSync('frames');
+
+const browser = await chromium.launch({
+  args: ['--no-sandbox', '--disable-setuid-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+});
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+page.on('console', (m) => console.log('BROWSER:', m.text()));
+page.on('pageerror', (e) => console.log('PAGEERR:', e.message));
+
+await page.goto('http://localhost:3000/index.html', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.ready === true, { timeout: 60000 });
+
+for (let f = 0; f < 954; f++) {
+  await page.evaluate((frame) => window.renderFrame(frame), f);
+  const num = String(f).padStart(4, '0');
+  await page.screenshot({ path: `frames/${num}.jpg`, type: 'jpeg', quality: 90 });
+  if (f % 150 === 0) console.log(`Kare ${f}/954 tamamlandi`);
 }
-console.log(`done ${frames.length} frames, ${((Date.now() - t0) / frames.length / 1000).toFixed(2)} s/frame`);
-await b.close(); srv.close();
+
+await browser.close();
+server.close();
+console.log('Tum kareler hazir!');
