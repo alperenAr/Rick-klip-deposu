@@ -1,3 +1,4 @@
+const rad = (d) => d * Math.PI / 180;
 
 const SKIN = ["#f5c9a0", "#e6b082", "#d19666", "#f8d8b8"]; const HAIR = ["#2c1d11", "#4a321f", "#181412", "#6b4423"];
 const FACE = {};
