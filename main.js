@@ -1,4 +1,4 @@
-import * as THREE from './lib/three.module.js';
+import * as THREE from 'three';
 import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
