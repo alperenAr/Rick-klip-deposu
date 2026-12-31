@@ -34,7 +34,7 @@ export const mul = (h, k) => {
 export const SH_CLOTH = (c) => mul(c, 0.72);
 export const SH_SKIN = (c) => mul(c, 0.78);
 
-export const rotAbout = ([x, y], a, [cx, cy] =) => [
+export const rotAbout = ([x, y], a, [cx, cy] = [0, 0]) => [
   cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a),
   cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)
 ];
@@ -116,7 +116,7 @@ export const hatOn = (p, opts, hp, H, cx, hc) => {
   p.ell(cx, hc - H.b * 1.0, H.a * 0.78, H.b * 0.42, opts.cap || '#8b5a2b', 2.2);
 };
 
-export const faceFront = (p, cx, hc, W, expr, facing, look =, lid = 0) => {
+export const faceFront = (p, cx, hc, W, expr, facing, look = [0, 0], lid = 0) => {
   const lx = cx + facing * W * 0.14 + (look[0] || 0) * 6;
   const ly = hc - 8 + (look[1] || 0) * 4;
   const ex = W * 0.15;
