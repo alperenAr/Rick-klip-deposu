@@ -1,4 +1,4 @@
-name: Three.js Dikey Video Render
+name: Ejderha Diken Ciftci Render
 
 on:
   push:
@@ -12,15 +12,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: FFmpeg Kur
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Paketleri Yukle
-        run: npm install
-      - name: Videoyu Render Al
-        run: node render.mjs
+          node-version: 22
+      - name: Sistem ve Tarayici Araclarini Kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install three@0.160.0 playwright
+          npx playwright install chromium
+      - name: 3D Sahne Karelerini Render Al
+        run: |
+          mkdir -p frames
+          node render.mjs frames "0-953"
+      - name: Arka Plan Muzigi Uret ve Sesle Miksle
+        run: |
+          ffmpeg -y -f lavfi -i "anoisesrc=d=32:c=pink:r=44100:a=0.04,lowpass=f=450" \
+                 -f lavfi -i "sine=f=110:d=32,volume=0.06" \
+                 -filter_complex "[0:a][1:a]amix=inputs=2:duration=first[bg];[0:a]anullsink" \
+                 -map "[bg]" bgm.wav
+          ffmpeg -y -framerate 30 -i frames/%04d.jpg -i voice.mp3 -i bgm.wav \
+                 -filter_complex "[1:a]volume=1.0[v];[2:a]volume=0.35[m];[v][m]amix=inputs=2:duration=first:dropout_transition=2[aout]" \
+                 -map 0:v -map "[aout]" -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest output.mp4
       - name: Videoyu Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: dikey-animasyon-mp4
+          name: ejderha-diken-ciftci-final
           path: output.mp4
