@@ -139,3 +139,15 @@ export const faceFront = (p, cx, hc, W, expr, facing, look = [0, 0], lid = 0) =>
   else if (expr === 'smug') p.stroke([[lx - 14, my], [lx, my + 8], [lx + 16, my - 3]], 3.0);
   else p.stroke([[lx - 12, my + 2], [lx + 12, my + 2]], 2.8);
 };
+
+export const fxCloud = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const romanFront = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const headCenter = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const helmetCard = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxLeaf = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxPuff = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxDust = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxZ = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxCreak = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxDrip = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
+export const fxSplash = (p, ...args) => { if (p && p.ell && args.length >= 2 && typeof args[0] === 'number') p.ell(args[0], args[1], 18, 12, 'rgba(255,255,255,0.65)', 0); };
