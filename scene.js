@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { stone, grass, dirt, plaster, roof, marble, banner } from './paint.js';
 import { romanFront, OUTFITS } from './roman.js';
-import { Pen } from './paint.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -158,6 +157,45 @@ scene.add(digGroup);
 
 // Kitin Kendi romanFront Fonksiyonu ile İnce Mürekkep Hatlı El Yapımı Karakterler
 const outfitKeys = Object.keys(OUTFITS); const k0='workA', k1='civB', k2='civC', k3='workB';
+
+class Pen {
+  constructor(ctx) { this.g = ctx; this.ol = 1; }
+  save() { this.g.save(); }
+  restore() { this.g.restore(); }
+  path(pts, close = true) {
+    if (!pts || !pts.length) return;
+    this.g.beginPath();
+    this.g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) this.g.lineTo(pts[i][0], pts[i][1]);
+    if (close) this.g.closePath();
+  }
+  poly(pts, fill, w = 2, stroke = '#181412') {
+    this.path(pts, true);
+    if (fill) { this.g.fillStyle = fill; this.g.fill(); }
+    if (w > 0) { this.g.lineWidth = w; this.g.strokeStyle = stroke; this.g.lineJoin = 'round'; this.g.stroke(); }
+  }
+  stroke(pts, w = 2, stroke = '#181412') {
+    this.path(pts, false);
+    this.g.lineWidth = w; this.g.strokeStyle = stroke; this.g.lineCap = 'round'; this.g.lineJoin = 'round'; this.g.stroke();
+  }
+  ell(cx, cy, rx, ry, fill, w = 0, stroke = '#181412') {
+    this.g.beginPath(); this.g.ellipse(cx, cy, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI * 2);
+    if (fill) { this.g.fillStyle = fill; this.g.fill(); }
+    if (w > 0) { this.g.lineWidth = w; this.g.strokeStyle = stroke; this.g.stroke(); }
+  }
+  shadedFill(pts, base, dark, light, dirX, rad) {
+    this.path(pts, true);
+    this.g.fillStyle = base;
+    this.g.fill();
+  }
+  inkRing(pts, w = 2.5, thick = 1) {
+    this.stroke(pts, w * (thick || 1), '#181412');
+  }
+  clip(pts, fn) {
+    this.g.save(); this.path(pts, true); this.g.clip(); fn(); this.g.restore();
+  }
+}
+
 function makeKitActor(seedVal, keyName) {
   const ac = document.createElement('canvas');
   ac.width = 600; ac.height = 1040;
