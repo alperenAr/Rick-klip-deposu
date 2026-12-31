@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { stone, grass, dirt, plaster, roof, marble, banner } from './paint.js';
-import { romanFront, OUTFITS, Pen } from './roman.js';
+import { romanFront, OUTFITS } from './roman.js';
+import { Pen } from './paint.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -156,7 +157,7 @@ digGroup.add(tapeF, tapeL, tapeR);
 scene.add(digGroup);
 
 // Kitin Kendi romanFront Fonksiyonu ile İnce Mürekkep Hatlı El Yapımı Karakterler
-const outfitKeys = Object.keys(OUTFITS); const k0='toga', k1='old', k2='legion', k3='toga';
+const outfitKeys = Object.keys(OUTFITS); const k0='workA', k1='civB', k2='civC', k3='workB';
 function makeKitActor(seedVal, keyName) {
   const ac = document.createElement('canvas');
   ac.width = 600; ac.height = 1040;
